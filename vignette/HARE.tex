@@ -1,60 +1,40 @@
 % Pollis Domain Packages: Heteroskedasticity and AR(1) errors (HARE.jl) -- draft 2 (2 November 2026)
 % Compile with: latexmk -pdf HARE.tex && latexmk -c
-\input{newmethods_style}
+\documentclass{pollis}
+\title{HARE: errors that change size, errors that remember}
+\subtitle{A regression whose errors grow with a regressor, or carry over from one period to the next, or both: how to
+   estimate it well, and how to tell which it is.}
+\kicker{Linear models}
+\series{Domain Packages}
+\author{2026 Antonio Saragga Seabra}
+\date{Draft, 2 November 2026}
+\license{\href{https://creativecommons.org/licenses/by-sa/4.0/}{CC BY-SA 4.0}}
+\contact{contact@pollis.org}
+\credit{Package written and tested with Claude Code (Anthropic) in Pollis.}
 
-% A package Pollis needs for panels of its own, not one that reproduces a paper: its own header, key facts and credit
-\renewcommand{\nmdate}{2 November 2026}
-\fancyfoot[L]{\footnotesize\color{soft}\textbf{Pollis}\enspace Domain Packages\enspace·\enspace\nmtheme}
-\renewcommand{\nmhead}[3]{%
-  \renewcommand{\nmtheme}{#1}%
-  \thispagestyle{fancy}%
-  \begin{minipage}[c]{13mm}\pollislogo{11mm}\end{minipage}%
-  \begin{minipage}[c]{\dimexpr\linewidth-13mm\relax}
-    {\color{navy}\Large\bfseries Pollis}\enspace{\color{soft}Domain Packages}\hfill
-    {\color{deepamber}\small\bfseries\MakeUppercase{#1}}
-  \end{minipage}\par\vspace{7mm}
-  {\color{navy}\fontsize{22}{26}\selectfont\bfseries #2}\par\vspace{4pt}
-  {\color{soft}\large #3}\par\vspace{5mm}}
-\renewcommand{\factsheet}[4]{%
-  \begin{tcolorbox}[enhanced, colback=pale, colframe=pale, boxrule=0pt, sharp corners,
-    left=7pt, right=7pt, top=5pt, bottom=5pt, fontupper=\small]
-  \begin{tabularx}{\linewidth}{@{}>{\leavevmode\bfseries\color{navy}}p{27mm}>{\leavevmode}X@{}}
-  In Pollis & #1\\
-  Missing in Julia & #2\\
-  Package & #3\\
-  Tests & #4
-  \end{tabularx}
-  \end{tcolorbox}}
-\renewcommand{\nmcredit}{%
-  \par\vfill
-  \begin{minipage}[b]{0.78\linewidth}\footnotesize\color{soft}
-  Package written and tested with Claude Code (Anthropic) in Pollis.\par
-  \textcopyright\ 2026 Antonio Saragga Seabra\enspace·\enspace Licensed under \href{https://creativecommons.org/licenses/by-sa/4.0/}{CC BY-SA 4.0}\enspace·\enspace Draft, \nmdate
-  \end{minipage}\hfill
-  \begin{minipage}[b]{0.18\linewidth}\raggedleft\pollislogo{9mm}\par\vspace{2pt}{\footnotesize contact@pollis.org}\end{minipage}}
+
+\setcounter{secnumdepth}{0}
 
 \begin{document}
 \emergencystretch=3em
 
-\nmhead{Linear models}
-  {HARE: errors that change size, errors that remember}
-  {A regression whose errors grow with a regressor, or carry over from one period to the next, or both: how to
-   estimate it well, and how to tell which it is.}
+\maketitle
 
-\factsheet
-  {\menupath{Model \gt Linear Models}: \emph{Linear Models with Heteroskedasticity}, \emph{Linear Models with
-   Autocorrelation} and \emph{Linear Models with Heteroskedasticity + AR(1)}. Each panel's Code Example runs the
-   package's estimators and tests on its data.}
-  {feasible GLS with a model of the variance (exponential, power, quadratic, linear, by group), by two-step or
-   iterated weighted least squares and by maximum likelihood; the AR(1) estimators of Prais and Winsten, Cochrane and
-   Orcutt, Hildreth and Lu, and Beach and MacKinnon; the two together; Harvey's and Glejser's tests. GLM.jl weighs
-   by weights you give it, and robust standard errors leave the estimates as they are.}
-  {\fn{HARE.jl} (Heteroskedasticity and Autocorrelation Estimators), from GitHub:
-   \fn{Pkg.add(url = "https://github.com/Trumpingtons/HARE.jl")}.}
-  {1,420 tests of every estimator and test; 70 against R (prais, orcutt, skedastic, nlme, crch, lm) on the same data;
-   33 that recover the parameters from a million observations.}
+\begin{factsheet}
+\fact{In Pollis}{\menupath{Model \gt Linear Models}: \emph{Linear Models with Heteroskedasticity}, \emph{Linear Models with
+  Autocorrelation} and \emph{Linear Models with Heteroskedasticity + AR(1)}. Each panel's Code Example runs the
+  package's estimators and tests on its data.}
+\fact{Missing in Julia}{feasible GLS with a model of the variance (exponential, power, quadratic, linear, by group), by two-step or
+  iterated weighted least squares and by maximum likelihood; the AR(1) estimators of Prais and Winsten, Cochrane and
+  Orcutt, Hildreth and Lu, and Beach and MacKinnon; the two together; Harvey's and Glejser's tests. GLM.jl weighs
+  by weights you give it, and robust standard errors leave the estimates as they are.}
+\fact{Package}{\fn{HARE.jl} (Heteroskedasticity and Autocorrelation Estimators), from GitHub:
+  \fn{Pkg.add(url = "https://github.com/Trumpingtons/HARE.jl")}.}
+\fact{Tests}{1,420 tests of every estimator and test; 70 against R (prais, orcutt, skedastic, nlme, crch, lm) on the same data;
+  33 that recover the parameters from a million observations.}
+\end{factsheet}
 
-\nmsection{Why a package}
+\section{Why a package}
 Ordinary least squares stays unbiased when the errors are heteroskedastic or autocorrelated, but it is no longer the
 most precise estimator, and its standard errors are wrong. Robust (White, Newey--West) standard errors fix the second
 and leave the first. When the form of the variance or of the dependence is known, or can be estimated, generalized
@@ -63,7 +43,7 @@ least squares fixes both. In R, these estimators are spread over prais, orcutt, 
 model panels needed all of them in one place, with the same interface, results that print as GLM.jl's do, and the
 estimate of the variance or of $\rho$ beside the coefficients.
 
-\nmsub{Where they are used}
+\subsection{Where they are used}
 \begin{itemize}
   \item \textbf{Cross sections whose spread grows with size.} Household spending varies more among the rich, firms'
     costs more among large firms, regional outcomes more where the population is small: the variance is a function of
@@ -77,13 +57,13 @@ estimate of the variance or of $\rho$ beside the coefficients.
     estimators of the third panel, for which we found no other implementation.
 \end{itemize}
 
-\nmsection{The method}
+\section{The method}
 The model is $y_i = \mathbf{x}_i^\top\boldsymbol\beta + u_i$, and the package estimates $\boldsymbol\beta$ with a
 model of $u_i$. Each function takes a formula and a table, \fn{f(@formula(y \textasciitilde{} x1 + x2), data; Z =
 @formula(0 \textasciitilde{} x1))}, or matrices without a column of ones, \fn{f(X, y; Z)}; $\mathbf{z}_i$, the
 regressors of the variance, are by default those of the mean.
 
-\nmsub{Heteroskedasticity: a model of the variance}
+\subsection{Heteroskedasticity: a model of the variance}
 \begin{valuetable}{@{}>{\raggedright\arraybackslash}p{24mm}>{\raggedright\arraybackslash}p{50mm}>{\raggedright\arraybackslash}X@{}}
 \textbf{Link} & \textbf{Variance} & \textbf{Functions}\\\midrule
 Exponential & $\sigma_i^2 = \exp(\gamma_0 + \mathbf{z}_i^\top\boldsymbol\gamma)$ \hfill Harvey & \fn{exponential\_fwls}, \fn{\_ifwls}, \fn{\_mle}\\
@@ -109,7 +89,7 @@ points to the exponential or power link, or OLS with robust standard errors. A v
 value counts as zero. The MLE search rejects any step to such a value, and it fits $y$ in units of its spread, so its
 results do not depend on the units of $y$.
 
-\nmsub{Autocorrelation: AR(1) errors, $u_t = \rho u_{t-1} + e_t$}
+\subsection{\texorpdfstring{Autocorrelation: AR(1) errors, $u_t = \rho u_{t-1} + e_t$}{Autocorrelation: AR(1) errors, uₜ = ρ uₜ₋₁ + eₜ}}
 \begin{itemize}
   \item \textbf{Prais--Winsten} (\fn{two\_step\_prais\_winsten}, \fn{iterated\_prais\_winsten}): $\rho$ from the
     residuals' first-order regression, then GLS on $y_t - \rho y_{t-1}$, keeping the first observation scaled by
@@ -123,7 +103,7 @@ results do not depend on the units of $y$.
     concentrated in $\rho$ and maximized by Brent's method (\nmcite{bm1978}{Beach and MacKinnon 1978}).
 \end{itemize}
 
-\nmsub{Both: AR(1) errors with an exponential variance}
+\subsection{Both: AR(1) errors with an exponential variance}
 $u_t = \rho u_{t-1} + \sigma_t e_t$, $\log\sigma_t^2 = \gamma_0 + \mathbf{z}_t^\top\boldsymbol\gamma$.
 \emph{Sequential} (\fn{two\_step\_sequential}, \fn{iterated\_sequential}): Prais--Winsten first, then Harvey's
 regression on its residuals, then weighted least squares on the transformed data. \emph{Joint}
@@ -131,15 +111,15 @@ regression on its residuals, then weighted least squares on the transformed data
 $\boldsymbol\beta$ together, with $\boldsymbol\beta$ concentrated out and $\rho = \tanh\xi$ to keep it inside
 $(-1, 1)$.
 
-\nmsub{Tests}
+\subsection{Tests}
 \fn{harvey\_test} and \fn{glejser\_test}: score tests of $\boldsymbol\gamma = 0$ in the exponential and the quadratic
 link, $\chi^2$ with as many degrees of freedom as $\mathbf{z}_i$ has columns, as R's skedastic computes them.
 \fn{breusch\_pagan\_test} (\nmcite{bp1979}{Breusch and Pagan 1979}), \fn{white\_test}
 (\nmcite{white1980}{White 1980}), \fn{durbin\_watson\_test} and \fn{breusch\_godfrey\_test(f, data, p)}, from
 HypothesisTests.jl, on the same formula; \fn{wald\_test} and \fn{lrtest} between fitted models.
 
-\nmsection{A worked example}
-\nmsub{The data}
+\section{A worked example}
+\subsection{The data}
 Five hundred periods with both problems: $y_t = 1 + 2x_{1t} - x_{2t} + u_t$, $u_t = 0.7\,u_{t-1} + \sigma_t e_t$,
 $\log\sigma_t^2 = x_{1t}$, the first $u$ drawn from the stationary distribution, $x_1$, $x_2$ and $e$ standard normal
 from \fn{StableRNG(2026)}.
@@ -154,13 +134,13 @@ data = (y = 1 .+ 2 .* x1 .- x2 .+ u, x1 = x1, x2 = x2)\\
 f = @formula(y \textasciitilde{} x1 + x2); Zf = @formula(0 \textasciitilde{} x1)
 \end{nbox}
 
-\nmsub{Which problem is it?}
+\subsection{Which problem is it?}
 On the OLS residuals, \fn{durbin\_watson\_test(f, data)} gives DW $= 0.580$ (residual autocorrelation 0.710,
 $p < 10^{-56}$) and \fn{breusch\_godfrey\_test(f, data, 1)} $nR^2 = 253.4$. \fn{harvey\_test(f, data; Z = Zf)} gives
 LM $= 11.47$ on 1 degree of freedom, $p = 0.0007$: evidence of both, the autocorrelation much the stronger. The
 autocorrelation also weakens Harvey's test, whose residuals are not independent.
 
-\nmsub{Four estimators}
+\subsection{Four estimators}
 \begin{valuetable}{@{}lccccc@{}}
 \textbf{Estimator} & \textbf{$x_1$ (2)} & \textbf{s.e.} & \textbf{$x_2$ ($-1$)} & \textbf{$\rho$ (0.7)} & \textbf{$\gamma_1$ (1)}\\\midrule
 OLS, \fn{ols(f, data)} & 2.178 & 0.088 & $-0.928$ & --- & ---\\
@@ -190,8 +170,8 @@ The sequential estimator's $\boldsymbol\gamma$ comes from residuals after Prais-
 $\rho$ already estimated: its intercept, 0.33 against the joint 0.076, is not the variance's intercept of the model.
 Read $\boldsymbol\gamma$ from the joint estimator.
 
-\nmsection{What the tests show}
-\nmsub{Against R}
+\section{What the tests show}
+\subsection{Against R}
 Five hundred observations from \fn{StableRNG(42)} and \fn{StableRNG(99)}, written to CSV and read by R 4.5.1; the
 values R printed are kept in \fn{test/runtests\_r.jl}, so the tests need no R. The differences are those measured on
 Julia 1.13.1 today.
@@ -215,7 +195,7 @@ $\sigma^2|x|^{2\delta}$, so $\gamma_1 = 2\delta$. At its tightest setting nlme's
 condition of the maximum, $\hat\sigma_g^2 = \mathrm{RSS}_g/n_g$, by up to $5\times10^{-5}$ on data of 5,000
 observations, where HARE's meet it to $10^{-15}$.
 
-\nmsub{Estimates and standard errors against R}
+\subsection{Estimates and standard errors against R}
 The same data on both sides, each side with its own code: R 4.5.1, nlme 3.1.171, prais 1.2.0, orcutt 2.3, crch 1.2.3, Julia 1.13.1.
 Each table gives $x_1$ in full and, for the three coefficients, the largest difference. First the estimators R can run
 from start to finish.
@@ -255,25 +235,25 @@ data $Z = x_1$ gives fitted values below zero and both stop with the error above
 \fn{iterated\_sequential} & 1.998436 & 1.998436 & 0.032267 & 0.032267 & $\beta$ 5.9e-13, s.e. 3.3e-12\\
 \end{valuetable}
 
-\nmsub{Large samples}
+\subsection{Large samples}
 With a million observations from \fn{StableRNG(123)}, 33 tests check that the two-step FWLS of each link, the MLEs, the
 four AR(1) estimators, the groupwise estimators and the sequential and joint estimators recover $\boldsymbol\beta$,
 $\boldsymbol\gamma$, $\rho$ and the group variances within 0.01 (\fn{test/runtests\_consistency.jl}, about 4 minutes).
 
-\nmsub{One sample and many}
+\subsection{One sample and many}
 A single sample can sit some way from the truth. The Pollis panel \emph{Linear Models with Autocorrelation} simulates
 300 periods with $\rho = 0.7$ from \fn{Random.seed!(1)}, and \fn{beach\_mackinnon} gives $\hat\rho = 0.589$. That is
 the sample and not the estimator: the simulated errors themselves have a first-order autocorrelation of 0.604. Over
 seeds 2 to 201 of the same design, $\hat\rho$ has mean 0.691 and standard deviation 0.045, close to the asymptotic
 $\sqrt{(1-\rho^2)/T} = 0.041$, so seed 1 lies about 2.5 standard deviations below the truth.
 
-\nmsub{The rest}
+\subsection{The rest}
 \fn{test/runtests.jl}, 1,355 tests in 33 sets, on 200 observations with known parameters: each estimator by formula and
 by matrix, two-step against iterated, the coefficient names, \fn{predict} on new data, the Wald and likelihood-ratio
 tests, t or normal inference, standard errors that scale with $y$, and the error when a fitted value reaches zero.
 
 \clearpage
-\nmsection{References}
+\section{References}
 {\footnotesize\sloppy
 \nmref{bm1978}{Beach, C.\,M. and MacKinnon, J.\,G. (1978). A maximum likelihood procedure for regression with autocorrelated errors. \emph{Econometrica} 46(1), 51--58. \nmdoi{10.2307/1913644}}
 \nmref{bp1979}{Breusch, T.\,S. and Pagan, A.\,R. (1979). A simple test for heteroscedasticity and random coefficient variation. \emph{Econometrica} 47(5), 1287--1294. \nmdoi{10.2307/1911963}}
@@ -288,5 +268,5 @@ tests, t or normal inference, standard errors that scale with $y$, and the error
 \nmref{software}{Software: Mohr, F.\,X., prais (R); Spada, S., orcutt (R); Farrar, T.\,J., skedastic (R); Pinheiro, J., Bates, D. and R Core Team, nlme (R); Messner, J.\,W., Mayr, G.\,J. and Zeileis, A., crch (R); R Core Team, stats (R); GLM.jl, HypothesisTests.jl, Optim.jl and ForwardDiff.jl (MIT).}
 }
 
-\nmcredit
+\makecredit
 \end{document}
