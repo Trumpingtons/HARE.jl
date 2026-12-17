@@ -285,7 +285,7 @@ with packages that support the standard interface.
 
 ## Vignette
 
-[HARE: errors that change size, errors that remember](vignette/HARE.tex), its LaTeX source: Pollis compiles it in Help > Documentation > Package Vignettes.
+[HARE: errors that change size, errors that remember](vignette/HARE.tex), its LaTeX source: Pollis compiles it in Help > Documentation > Domain Package Vignettes.
 
 ## References
 
